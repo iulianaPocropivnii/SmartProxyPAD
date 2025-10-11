@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MovieAPI", "MovieAPI\MovieAPI.csproj", "{31E407B6-77AE-4569-A236-AE22F51B5BAF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{0C9C3923-6765-47A6-B326-9F5CA76E486E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Proxy", "Proxy\Proxy.csproj", "{97341056-F5E1-41EB-A4B7-003A56B43C26}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{31E407B6-77AE-4569-A236-AE22F51B5BAF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31E407B6-77AE-4569-A236-AE22F51B5BAF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31E407B6-77AE-4569-A236-AE22F51B5BAF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31E407B6-77AE-4569-A236-AE22F51B5BAF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0C9C3923-6765-47A6-B326-9F5CA76E486E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0C9C3923-6765-47A6-B326-9F5CA76E486E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0C9C3923-6765-47A6-B326-9F5CA76E486E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0C9C3923-6765-47A6-B326-9F5CA76E486E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{97341056-F5E1-41EB-A4B7-003A56B43C26}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{97341056-F5E1-41EB-A4B7-003A56B43C26}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{97341056-F5E1-41EB-A4B7-003A56B43C26}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{97341056-F5E1-41EB-A4B7-003A56B43C26}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5E8A3A3A-4127-4CFB-B799-3F3DB85FFA06}
+	EndGlobalSection
+EndGlobal

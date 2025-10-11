@@ -1,0 +1,28 @@
+﻿{
+    "Routes": [
+        {
+            "DownstreamPathTemplate": "/{url}",
+            "DownstreamScheme": "http",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 9001
+                }
+            ],
+            "UpstreamPathTemplate": "/{url}",
+            "UpstreamHttpMethod": [ "Get" ]
+        },
+        {
+            "DownstreamPathTemplate": "/{url}",
+            "DownstreamScheme": "http",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 9001
+                }
+            ],
+            "UpstreamPathTemplate": "/{url}",
+            "UpstreamHttpMethod": [ "Put", "Post", "Delete" ]
+        }
+    ]
+}
