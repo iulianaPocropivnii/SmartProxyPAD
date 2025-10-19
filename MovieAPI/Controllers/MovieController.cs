@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Common.Models;
 using MovieAPI.Repositories;
+using MovieAPI.Services;
 
 namespace MovieAPI.Controllers
 {
@@ -10,10 +11,13 @@ namespace MovieAPI.Controllers
     public class MovieController : ControllerBase
     {
         private readonly IMongoRepository<Movie> _movieRepository;
+        private readonly ISyncService<Movie> _movieSyncService;
 
-        public MovieController(IMongoRepository<Movie> movieRepository)
+        public MovieController(IMongoRepository<Movie> movieRepository,
+            ISyncService<Movie> movieSyncService)
         {
             _movieRepository = movieRepository;
+            _movieSyncService = movieSyncService;
 
         }
         [HttpGet]
@@ -35,20 +39,52 @@ namespace MovieAPI.Controllers
         {
             movie.LastChangeAt = DateTime.UtcNow;
             var result = _movieRepository.InsertRecord(movie);
+
+            _movieSyncService.Upsert(movie);
+
             return Ok(result);
         }
 
         [HttpPut]
         public IActionResult Upsert(Movie movie)
         {
-            if(movie.Id == Guid.Empty)
+            if (movie.Id == Guid.Empty)
             {
                 return BadRequest("Empty Id");
             }
             movie.LastChangeAt = DateTime.UtcNow;
             _movieRepository.UpsertRecord(movie);
 
+            _movieSyncService.Upsert(movie);
+
             return Ok(movie);
+        }
+
+        [HttpPut("sync")]
+        public IActionResult UpsertSync(Movie movie)
+        {
+            var existingMovie = _movieRepository.GetRecordById(movie.Id);
+
+            if (existingMovie == null || movie.LastChangeAt > existingMovie.LastChangeAt)
+            {
+                _movieRepository.UpsertRecord(movie);
+            }
+
+            return Ok();
+        }
+
+        [HttpDelete("sync")]
+        public IActionResult DeleteSync(Movie movie)
+        {
+            var existingMovie = _movieRepository.GetRecordById(movie.Id);
+
+            //if (existingMovie != null || movie.LastChangeAt > existingMovie.LastChangeAt)
+            if (existingMovie == null || movie.LastChangeAt > existingMovie.LastChangeAt)
+            {
+                _movieRepository.DeleteRecord(movie.Id);
+            }
+
+            return Ok();
         }
 
         [HttpDelete("{id}")]
@@ -61,8 +97,12 @@ namespace MovieAPI.Controllers
             }
             _movieRepository.DeleteRecord(id);
 
+            movie.LastChangeAt = DateTime.UtcNow;
+            _movieSyncService.Delete(movie);
+
             return Ok("Deleted" + id);
         }
+
 
     }
 }

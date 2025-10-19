@@ -5,6 +5,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson;
 using MovieAPI.Repositories;
 using MovieAPI.Settings;
+using MovieAPI.Services;
 
 namespace MovieAPI
 {
@@ -21,12 +22,18 @@ namespace MovieAPI
         {
             BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
 
+            services.AddHttpContextAccessor();
             services.Configure<MongoDbSettings>(Configuration.GetSection("MongoDbSettings"));
+            services.Configure<SyncServiceSettings>(Configuration.GetSection("SyncServiceSettings"));
 
             services.AddSingleton<IMongoDbSettings>(provider => 
                 provider.GetRequiredService<IOptions<MongoDbSettings>>().Value);
 
+            services.AddSingleton<ISyncServiceSettings>(provider =>
+               provider.GetRequiredService<IOptions<SyncServiceSettings>>().Value);
+
             services.AddScoped<IMongoRepository<Movie>, MongoRepository<Movie>>();
+            services.AddScoped<ISyncService<Movie>, SyncService<Movie>>();
 
             services.AddControllers();
 

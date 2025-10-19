@@ -1,5 +1,6 @@
 ﻿using Ocelot.DependencyInjection;
 using Ocelot.Middleware;
+using Ocelot.Cache.CacheManager;
 
 
 namespace Proxy
@@ -9,7 +10,10 @@ namespace Proxy
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddOcelot();
+            services.AddOcelot().AddCacheManager(x =>
+            {
+                x.WithDictionaryHandle();
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
