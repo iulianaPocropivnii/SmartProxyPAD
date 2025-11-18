@@ -1,16 +1,15 @@
-﻿using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using Common.Models;
+﻿using Common.Models;
 using Common.Utilities;
+using SyncNode.Controllers;
 using SyncNode.Settings;
+using System.Collections.Concurrent;
 
 namespace SyncNode.Services
 {
     public class SyncWorkJobService : IHostedService
     {
-        private readonly ConcurrentDictionary<Guid, SyncEntity> documents =
-            new ConcurrentDictionary<Guid, SyncEntity>();
+        private readonly ConcurrentDictionary<Guid, SyncEntity>
+            documents = new ConcurrentDictionary<Guid, SyncEntity>();
         private readonly IMovieAPISettings _settings;
 
         private Timer _timer;
@@ -23,9 +22,8 @@ namespace SyncNode.Services
         public void AddItem(SyncEntity entity)
         {
             SyncEntity document = null;
-            bool isPresent = documents.TryRemove(entity.Id, out document);
-
-            if (isPresent || (isPresent && entity.LastChangeAt > document.LastChangeAt))
+            bool isPresent = documents.TryGetValue(entity.Id, out document);
+            if (!isPresent || (isPresent && entity.LastChangeAt > document.LastChangeAt))
             {
                 documents[entity.Id] = entity;
             }
@@ -33,7 +31,7 @@ namespace SyncNode.Services
 
         public Task StartAsync(CancellationToken cancellationToken)
         {
-            _timer = new Timer(DoSendWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+            _timer = new Timer(DoSendWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(20));
             return Task.CompletedTask;
         }
 
@@ -45,31 +43,29 @@ namespace SyncNode.Services
 
         private void DoSendWork(object state)
         {
+            if (documents == null) { return; }
             foreach (var doc in documents)
             {
                 SyncEntity entity = null;
                 var isPresent = documents.TryRemove(doc.Key, out entity);
-
                 if (isPresent)
                 {
                     var receivers = _settings.Hosts.Where(x => !x.Contains(entity.Origin));
-
                     foreach (var receiver in receivers)
                     {
-                        var url = $"{receiver}/{entity.ObjectType}/sync";
+                        var url = $"{receiver}/api/{entity.ObjectType.ToLower()}/sync";
 
                         try
                         {
-                            var result = HttpClientUtility.SendJson(entity.JsonData, url, entity.SyncType);
-
-                            if (!result.IsSuccessStatusCode)
+                            var results = HttpClientUtility.SendJson(entity.JsonData, url, entity.SyncType);
+                            if (!results.IsSuccessStatusCode)
                             {
                                 //log error
                             }
                         }
-                        catch (Exception ex)
+                        catch (Exception e)
                         {
-                            //log error
+                            //log
                         }
                     }
                 }

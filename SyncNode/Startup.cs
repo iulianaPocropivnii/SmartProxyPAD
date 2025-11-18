@@ -10,17 +10,21 @@ namespace SyncNode
         {
             Configuration = configuration;
         }
+
         public IConfiguration Configuration { get; }
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<MovieAPISettings>(Configuration.GetSection("MovieAPISettings"));
+            // Load settings
+            services.Configure<MovieAPISettings>(
+                Configuration.GetSection("MovieAPISettings"));
 
             services.AddSingleton<IMovieAPISettings>(provider =>
                 provider.GetRequiredService<IOptions<MovieAPISettings>>().Value);
 
+            // Register SyncWorkJobService as Singleton + HostedService
             services.AddSingleton<SyncWorkJobService>();
-            services.AddHostedService(provider => provider.GetService<SyncWorkJobService>());
+            services.AddHostedService(provider => provider.GetRequiredService<SyncWorkJobService>());
 
             services.AddControllers();
         }
@@ -31,8 +35,10 @@ namespace SyncNode
             {
                 app.UseDeveloperExceptionPage();
             }
+
             app.UseRouting();
             app.UseAuthorization();
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Common.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Common.Models;
 using SyncNode.Services;
 
 namespace SyncNode.Controllers
@@ -19,11 +19,8 @@ namespace SyncNode.Controllers
         [HttpPost]
         public IActionResult Sync(SyncEntity entity)
         {
-            Console.WriteLine($"*** RECEIVED SYNC: Id={entity.Id}, Origin={entity.Origin} ***");
             _workJobService.AddItem(entity);
-
             return Ok();
-
         }
     }
 }
